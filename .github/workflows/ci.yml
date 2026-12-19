@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -13,12 +14,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js LTS
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm test
-      - run: npm run build
+      - name: Install root, server, and client dependencies
+        run: npm ci --include=dev
+      - name: Run API tests with disposable MongoDB
+        run: npm run test -w server
+      - name: Run client tests
+        run: npm run test -w client
+      - name: Build client
+        run: npm run build
+      - name: Check formatting
+        run: npm run format:check

@@ -1,5 +1,7 @@
 # Time Capsule
 
+[![CI](https://github.com/HarshaTalap1474/Time-Capsule/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HarshaTalap1474/Time-Capsule/actions/workflows/ci.yml)
+
 A little of today, saved for tomorrow. A MERN app for writing notes to your future self, sealing them until a chosen time, and opening them when that time arrives.
 
 ![Time Capsule desktop interface](docs/screenshots/desktop.png)
@@ -207,7 +209,7 @@ On macOS/Linux:
 CAPTURE_SCREENSHOTS=true npm run test:e2e
 ```
 
-GitHub Actions runs a clean dependency installation, formatting checks, API/form tests, and the production build on pushes to `main` and pull requests. Browser checks are available locally and are not part of the default CI job.
+GitHub Actions uses Node.js 24 LTS on pushes to `main` and pull requests targeting `main`. A root-level `npm ci --include=dev` installs dependencies for both npm workspaces and the root tooling from the committed lockfile. Separate steps run the API tests with `mongodb-memory-server`, client tests, production build, and formatting check. No Atlas credentials or external MongoDB service are required for CI. Browser checks are available locally and are not part of the default CI job.
 
 ### Dependency audit
 
