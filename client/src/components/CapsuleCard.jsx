@@ -1,13 +1,16 @@
 import { ArrowUpRight, Clock3, LockKeyhole, MailOpen, Trash2 } from 'lucide-react';
 
 export function formatDate(value) {
-  return new Intl.DateTimeFormat(undefined, {
+  const formatted = new Intl.DateTimeFormat('en-IN', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
   }).format(new Date(value));
+  return `${formatted} IST`;
 }
 
 export function countdown(value, now) {

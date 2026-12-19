@@ -1,10 +1,35 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CapsuleForm from '../components/CapsuleForm';
 
 describe('CapsuleForm', () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it('uses an explicitly entered IST time instead of a previously selected quick option', async () => {
+    const user = userEvent.setup();
+    const onCreate = vi.fn().mockResolvedValue({});
+    vi.spyOn(Date, 'now').mockReturnValue(new Date('2030-01-01T08:00:00Z').getTime());
+    render(<CapsuleForm onCreate={onCreate} />);
+
+    await user.click(screen.getByRole('button', { name: '1 minute' }));
+    fireEvent.change(screen.getByLabelText(/Open it on \(IST\)/), {
+      target: { value: '2030-01-01T14:30' },
+    });
+    expect(screen.getByRole('button', { name: '1 minute' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await user.type(screen.getByLabelText(/Give it a title/), 'An afternoon in India');
+    await user.type(screen.getByLabelText(/Your message/), 'Open at 2:30 pm IST.');
+    await user.click(screen.getByRole('button', { name: 'Seal this capsule' }));
+
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+      title: 'An afternoon in India',
+      message: 'Open at 2:30 pm IST.',
+      unlockDate: '2030-01-01T09:00:00.000Z',
+    });
+  });
 
   it('starts the one-minute duration at submission even after a two-minute typing delay', async () => {
     const user = userEvent.setup();

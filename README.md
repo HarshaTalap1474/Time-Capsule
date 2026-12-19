@@ -86,7 +86,7 @@ Open **http://127.0.0.1:5000**. Express serves the built React app and API from 
 4. After the countdown reaches zero, click **Open capsule** to read the message.
 5. Optionally delete the capsule and confirm the deletion.
 
-All dates are transmitted as ISO timestamps with a timezone and stored in UTC. The interface displays local time. The countdown uses the browser clock; the API always makes the final unlock decision using server time.
+The date input and displayed unlock times use **India Standard Time (IST, Asia/Kolkata, UTC+05:30)**, regardless of the browser's timezone. For example, 2:30 pm IST is sent as `09:00:00.000Z` on the same day. API timestamps and MongoDB storage retain UTC to represent the same instant consistently. The countdown uses the browser clock; the API always makes the final unlock decision using server time.
 
 ## API
 

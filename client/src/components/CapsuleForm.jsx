@@ -31,7 +31,7 @@ export default function CapsuleForm({ onCreate }) {
     const submittedAt = Date.now();
     const unlockDate =
       quickOption === null
-        ? new Date(values.unlockDate)
+        ? new Date(`${values.unlockDate}+05:30`)
         : new Date(submittedAt + quickOption * 60000);
     if (!Number.isFinite(unlockDate.getTime()))
       nextErrors.unlockDate = 'Choose an unlock date and time.';
@@ -115,7 +115,7 @@ export default function CapsuleForm({ onCreate }) {
           </div>
           <div className="field">
             <label htmlFor="unlockDate">
-              Open it on <span>03</span>
+              Open it on (IST) <span>03</span>
             </label>
             <div className="date-input">
               <CalendarDays size={17} />
@@ -161,7 +161,7 @@ export default function CapsuleForm({ onCreate }) {
             </div>
             <span className="field-hint" id="date-hint">
               {quickOption === null
-                ? 'Your local time. Try 1 minute for a little preview.'
+                ? 'India Standard Time (UTC+05:30). Try 1 minute for a little preview.'
                 : `Opens ${quickOption === 1 ? '1 minute' : quickOption === 1440 ? '24 hours' : '7 days'} after you seal it.`}
             </span>
             {fieldError('unlockDate')}
