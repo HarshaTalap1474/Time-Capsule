@@ -235,25 +235,25 @@ Screenshots are captured from the running app using a disposable database with s
 
 ## AI development experience: Code0
 
-Only the three task titles below were supplied; each task's notes were still marked `[my notes]`. The details remain pending until actual notes are provided. No Code0 assistance, personal verification, or outcome is claimed by these placeholders.
+These are draft review notes for the three selected tasks. Actual Code0 session notes were not supplied, so the prompts, expected assistance, and personal checks below are proposals to confirm after using the extension. The project results describe verified repository behavior; they do not establish that Code0 performed the work or that the author personally ran the checks.
 
 ### a) Understanding errors
 
-- **What I asked Code0:** [Pending: add the actual question from my notes.]
-- **How it helped:** [Pending: add the explanation or guidance Code0 actually provided.]
-- **What I verified myself:** [Pending: add the checks I personally performed.]
-- **Final outcome:** [Pending: add the observed result.]
+- **What I asked Code0 — suggested prompt:** “Trace a failed capsule request from the React form to Express. Explain the difference between a validation error, a locked capsule, a missing capsule, and a database failure. Show where each error becomes an HTTP response and how the UI displays it.”
+- **How it helped — expected assistance to confirm:** Connect the `validateCapsule` middleware, route errors, central `errorHandler`, and frontend `ApiError` wrapper to make the error flow easier to understand. Record the explanation Code0 actually provides after the review.
+- **What I verified myself — proposed personal checks:** Submit an empty form, request a locked capsule directly, and request a nonexistent ID. Check for inline field errors, `403`, and `404` respectively, then run `npm test` and inspect the central-error-handler test. Confirm only the checks personally completed.
+- **Final outcome — verified project result:** The existing API tests pass for validation, locked access, missing IDs/routes, and unexpected database errors. The React tests pass for visible errors and preservation of failed drafts. Code0's contribution to this review is not yet confirmed.
 
 ### b) Understanding the project and Git structure
 
-- **What I asked Code0:** [Pending: add the actual question from my notes.]
-- **How it helped:** [Pending: add what Code0 actually explained about the project or Git structure.]
-- **What I verified myself:** [Pending: add the files, commands, or Git history I personally checked.]
-- **Final outcome:** [Pending: add the observed result.]
+- **What I asked Code0 — suggested prompt:** “Explain the client and server workspaces, trace capsule creation through their main files, and show how the npm scripts run them. Review the Git history and explain the feature commits, the main branch, and which local files are excluded from Git.”
+- **How it helped — expected assistance to confirm:** Map the repository's folders to their responsibilities and relate each feature commit to the files it changed. Use the explanation to distinguish application code, tests, screenshots, and local environment configuration.
+- **What I verified myself — proposed personal checks:** Compare the explanation with `package.json`, the Architecture section, `git log --oneline`, and `git status --short`. Run `git check-ignore server/.env` to confirm the credentials file is ignored, without printing its contents.
+- **Final outcome — verified project result:** The repository has separate React and Express workspaces, automated tests, documented startup commands, and feature commits on `main`. The local environment file is ignored by Git. Code0's repository walkthrough and the author's personal checks still need confirmation.
 
 ### c) Fixing the 1-minute bug
 
-- **What I asked Code0:** [Pending: add the actual request from my notes.]
-- **How it helped:** [Pending: add Code0's actual contribution to diagnosing or fixing the bug.]
-- **What I verified myself:** [Pending: add the delayed-submission checks I personally performed.]
-- **Final outcome:** [Pending: add the observed result from my notes.]
+- **What I asked Code0 — suggested prompt:** “Review why selecting 1 minute and then spending more than a minute writing made the unlock date expire. Check the fix that stores a duration and computes the timestamp on submission. Confirm that manual IST dates still work and that backend validation and locking are unchanged.”
+- **How it helped — expected assistance to confirm:** Explain the distinction between a fixed timestamp created at selection and a relative duration resolved at submission. Review how typing a manual date clears the quick option and why the server must still validate the final timestamp.
+- **What I verified myself — proposed personal checks:** Select **1 minute**, wait more than a minute before sealing, and confirm that the new capsule starts with about one minute remaining. Also enter a manual IST date and run the React tests. Record these as personal verification only after performing them.
+- **Final outcome — verified project result:** The delayed-submission regression test failed before the fix and passes after it. A simulated two-minute typing delay now produces an unlock time one minute after submission. IST conversion tests, the existing API tests, and the production build also pass. These results verify the implementation; they do not confirm Code0 participation.
