@@ -15,7 +15,9 @@ function errorHandler(error, req, res, next) {
   if (error.name === 'ValidationError') {
     status = 400;
     message = 'Please check the highlighted fields.';
-    fields = Object.fromEntries(Object.entries(error.errors).map(([key, value]) => [key, value.message]));
+    fields = Object.fromEntries(
+      Object.entries(error.errors).map(([key, value]) => [key, value.message]),
+    );
   } else if (error.name === 'CastError') {
     status = 404;
     message = 'Capsule not found.';

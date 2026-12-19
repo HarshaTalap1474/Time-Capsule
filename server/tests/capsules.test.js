@@ -5,7 +5,11 @@ const app = require('../src/app');
 const Capsule = require('../src/models/Capsule');
 
 let mongo;
-const validInput = () => ({ title: 'A little reminder', message: 'Keep making things.', unlockDate: new Date(Date.now() + 60000).toISOString() });
+const validInput = () => ({
+  title: 'A little reminder',
+  message: 'Keep making things.',
+  unlockDate: new Date(Date.now() + 60000).toISOString(),
+});
 
 beforeAll(async () => {
   mongo = await MongoMemoryServer.create();
@@ -15,8 +19,14 @@ beforeAll(async () => {
     runtimeAdapters: { os: require('node:os') },
   });
 });
-afterEach(async () => { jest.restoreAllMocks(); if (mongoose.connection.readyState === 1) await Capsule.deleteMany({}); });
-afterAll(async () => { await mongoose.disconnect(); if (mongo) await mongo.stop(); });
+afterEach(async () => {
+  jest.restoreAllMocks();
+  if (mongoose.connection.readyState === 1) await Capsule.deleteMany({});
+});
+afterAll(async () => {
+  await mongoose.disconnect();
+  if (mongo) await mongo.stop();
+});
 
 test('creates a capsule, persists its message, and returns metadata only', async () => {
   const input = { ...validInput(), title: '  A little reminder  ' };
@@ -28,12 +38,25 @@ test('creates a capsule, persists its message, and returns metadata only', async
 });
 
 test.each([
-  ['title', ''], ['title', '   '], ['title', 'x'.repeat(101)], ['title', 42],
-  ['message', ''], ['message', '   '], ['message', 'x'.repeat(1001)], ['message', {}],
-  ['unlockDate', 'not-a-date'], ['unlockDate', '2020-01-01T00:00:00Z'],
-  ['unlockDate', null], ['unlockDate', '2099-01-01T12:00'],
+  ['title', ''],
+  ['title', '   '],
+  ['title', 'x'.repeat(101)],
+  ['title', 42],
+  ['message', ''],
+  ['message', '   '],
+  ['message', 'x'.repeat(1001)],
+  ['message', {}],
+  ['unlockDate', 'not-a-date'],
+  ['unlockDate', '2020-01-01T00:00:00Z'],
+  ['unlockDate', null],
+  ['unlockDate', '2099-01-01T12:00'],
+  ['unlockDate', '2099-02-31T12:00:00Z'],
+  ['unlockDate', '2099-01-01T24:00:00Z'],
 ])('rejects invalid %s (%j)', async (field, value) => {
-  const response = await request(app).post('/api/capsules').send({ ...validInput(), [field]: value }).expect(400);
+  const response = await request(app)
+    .post('/api/capsules')
+    .send({ ...validInput(), [field]: value })
+    .expect(400);
   expect(response.body.error.fields[field]).toBeTruthy();
   expect(await Capsule.countDocuments()).toBe(0);
 });
@@ -41,12 +64,19 @@ test.each([
 test('rejects missing fields and malformed JSON', async () => {
   const missing = await request(app).post('/api/capsules').send({}).expect(400);
   expect(Object.keys(missing.body.error.fields)).toEqual(['title', 'message', 'unlockDate']);
-  const malformed = await request(app).post('/api/capsules').set('Content-Type', 'application/json').send('{broken').expect(400);
+  const malformed = await request(app)
+    .post('/api/capsules')
+    .set('Content-Type', 'application/json')
+    .send('{broken')
+    .expect(400);
   expect(malformed.body.error.message).toMatch(/valid JSON/);
 });
 
 test('accepts the title and message length boundaries', async () => {
-  await request(app).post('/api/capsules').send({ ...validInput(), title: 'x'.repeat(100), message: 'x'.repeat(1000) }).expect(201);
+  await request(app)
+    .post('/api/capsules')
+    .send({ ...validInput(), title: 'x'.repeat(100), message: 'x'.repeat(1000) })
+    .expect(201);
 });
 
 test('locked detail is 403 and never contains the message', async () => {
@@ -58,7 +88,10 @@ test('locked detail is 403 and never contains the message', async () => {
 });
 
 test('an unlocked capsule returns its message', async () => {
-  const capsule = await Capsule.create({ ...validInput(), unlockDate: new Date(Date.now() - 1000) });
+  const capsule = await Capsule.create({
+    ...validInput(),
+    unlockDate: new Date(Date.now() - 1000),
+  });
   const response = await request(app).get(`/api/capsules/${capsule.id}`).expect(200);
   expect(response.body).toMatchObject({ isLocked: false, message: capsule.message });
 });
@@ -74,19 +107,27 @@ test('the same capsule unlocks at the exact server-time boundary', async () => {
 });
 
 test('lists lock states without any message, including unlocked messages', async () => {
-  await Capsule.create([validInput(), { ...validInput(), unlockDate: new Date(Date.now() - 1000) }]);
+  await Capsule.create([
+    validInput(),
+    { ...validInput(), unlockDate: new Date(Date.now() - 1000) },
+  ]);
   const response = await request(app).get('/api/capsules').expect(200);
   expect(response.body).toHaveLength(2);
   expect(response.body.map((item) => item.isLocked).sort()).toEqual([false, true]);
-  response.body.forEach((item) => expect(Object.keys(item).sort()).toEqual(['_id', 'isLocked', 'title', 'unlockDate']));
+  response.body.forEach((item) =>
+    expect(Object.keys(item).sort()).toEqual(['_id', 'isLocked', 'title', 'unlockDate']),
+  );
 });
 
-test.each(['not-an-id', '507f1f77bcf86cd799439011'])('unknown ID %s returns 404 for get and delete', async (id) => {
-  for (const method of ['get', 'delete']) {
-    const response = await request(app)[method](`/api/capsules/${id}`).expect(404);
-    expect(response.body.error.message).toBe('Capsule not found.');
-  }
-});
+test.each(['not-an-id', '507f1f77bcf86cd799439011'])(
+  'unknown ID %s returns 404 for get and delete',
+  async (id) => {
+    for (const method of ['get', 'delete']) {
+      const response = await request(app)[method](`/api/capsules/${id}`).expect(404);
+      expect(response.body.error.message).toBe('Capsule not found.');
+    }
+  },
+);
 
 test('unknown routes return a JSON 404', async () => {
   for (const url of ['/api/unknown', '/unknown']) {

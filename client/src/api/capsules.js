@@ -18,8 +18,14 @@ async function request(path = '', options = {}) {
   }
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(data?.error?.message || 'The server could not complete your request. Please try again.', data?.error?.fields, response.status);
-  if (data === null) throw new ApiError('The server returned an unexpected response. Please try again.');
+  if (!response.ok)
+    throw new ApiError(
+      data?.error?.message || 'The server could not complete your request. Please try again.',
+      data?.error?.fields,
+      response.status,
+    );
+  if (data === null)
+    throw new ApiError('The server returned an unexpected response. Please try again.');
   return data;
 }
 

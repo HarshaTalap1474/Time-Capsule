@@ -33,7 +33,10 @@ router.get('/:id', async (req, res) => {
   if (!capsule) throw new HttpError(404, 'Capsule not found.');
   const result = metadata(capsule);
   if (result.isLocked) {
-    throw new HttpError(403, `This capsule is still locked. It opens on ${capsule.unlockDate.toISOString()}.`);
+    throw new HttpError(
+      403,
+      `This capsule is still locked. It opens on ${capsule.unlockDate.toISOString()}.`,
+    );
   }
   res.json({ ...result, message: capsule.message });
 });
