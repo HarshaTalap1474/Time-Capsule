@@ -4,7 +4,7 @@ A little of today, saved for tomorrow. A MERN app for writing notes to your futu
 
 ![Time Capsule desktop interface](docs/screenshots/desktop.png)
 
-## What it does
+## Features
 
 - Create a capsule with a title, a message of up to 1,000 characters, and a future unlock date.
 - Use **1 minute** to demonstrate the full experience quickly. Tomorrow and one-week shortcuts are also available.
@@ -15,9 +15,44 @@ A little of today, saved for tomorrow. A MERN app for writing notes to your futu
 
 **Locking is enforced by the API.** Changing the browser clock or bypassing the interface cannot make the server release a message early. List and creation responses contain metadata only. The detail endpoint returns the message only when the server clock reaches the unlock date.
 
-## Stack
+## Tech stack
 
 React, Vite, plain CSS, and Lucide icons on the frontend; Node.js, Express 5, MongoDB, and Mongoose on the backend. Jest + Supertest test the API against a disposable MongoDB instance. React Testing Library + Vitest test the form. Playwright exercises the complete app in a browser.
+
+## Architecture
+
+```text
+React form -> fetch POST /api/capsules -> Express route
+  -> validateCapsule middleware -> Mongoose Capsule model -> MongoDB
+  <- JSON metadata response <-------------------------------------+
+
+Validation / route / database error -> central error handler
+  -> JSON error + HTTP status -> fetch wrapper -> inline errors / UI alert
+```
+
+`CapsuleForm` checks the input and calls `onCreate` in `App.jsx`. The fetch wrapper in `client/src/api/capsules.js` sends JSON to Express. In `server/src/routes/capsules.js`, the POST route runs `validateCapsule` before calling `Capsule.create`. The middleware validates required fields, length limits, and a future unlock time; Mongoose applies the schema and persists the capsule in MongoDB. The API returns metadata, and React adds the new capsule to the list. Quick options store a duration and calculate the timestamp at submission; manually entered dates are interpreted in IST and sent as UTC timestamps.
+
+Validation errors, route errors, and database failures reach the single `errorHandler` in `server/src/middleware/errors.js`. It sends a consistent `{ error: { message, fields? } }` response with the appropriate HTTP status. The frontend fetch wrapper turns failed responses into `ApiError` objects, and the form or screen displays field errors and API alerts while preserving a failed submission's draft.
+
+### How locked messages are protected
+
+The Mongoose schema in `server/src/models/Capsule.js` sets `select: false` on `message`, excluding it from ordinary query results. List queries explicitly select only title and unlock date, and creation responses are shaped as metadata, so neither endpoint returns message text.
+
+The detail route in `server/src/routes/capsules.js` explicitly requests the message with `.select('+message')`, then compares `capsule.unlockDate.getTime()` with the server's `Date.now()`. If the unlock time is still in the future, it throws a `403` error before sending any capsule data. Only an unlocked capsule returns its message. `select: false` is a default query safeguard; the route's server-time check enforces access to the explicitly selected message. The browser countdown is only a display and cannot override that check.
+
+### Main folders
+
+```text
+client/src/             React screen, API calls, components, and styles
+client/src/tests/       React Testing Library tests for form and time display
+server/src/routes/     Express capsule endpoints and lock checks
+server/src/middleware/ Input validation and central error responses
+server/src/models/     Mongoose capsule schema and persistence model
+server/tests/          Jest and Supertest API integration tests
+e2e/                   Playwright browser tests
+scripts/               Disposable browser-test server and sample data
+docs/screenshots/      Desktop, opened-message, and mobile screenshots
+```
 
 ## Prerequisites
 
@@ -147,7 +182,7 @@ npm run format:check        # Source formatting
 
 The API suite uses `mongodb-memory-server` to start a real, disposable MongoDB process. It does not read your development `MONGODB_URI` or touch your data. The first run downloads a platform-specific MongoDB binary and may take longer. Later runs reuse the cached binary. Tests use real timers and supply an explicit OS adapter to address the MongoDB driver's [Jest compatibility issue NODE-7832](https://jira.mongodb.org/browse/NODE-7832).
 
-Coverage includes creation and persistence, required fields and length boundaries, invalid/past dates, malformed JSON, locked access, unlocked access, the exact unlock boundary, list-response privacy, deletion, missing IDs/routes, and central server errors. Form tests cover inline errors, one-minute creation, reset after success, and draft preservation after API failure.
+Coverage includes creation and persistence, required fields and length boundaries, invalid/past dates, malformed JSON, locked access, unlocked access, the exact unlock boundary, list-response privacy, deletion, missing IDs/routes, and central server errors. React tests cover inline errors, one-minute creation after a two-minute typing delay, reset after success, draft preservation after API failure, replacing a quick option with an explicit IST date, and IST date rollover without changing the countdown.
 
 ### Browser checks and screenshots
 
@@ -190,48 +225,35 @@ Screenshots are captured from the running app using a disposable database with s
 
 <img src="docs/screenshots/mobile.png" alt="Time Capsule mobile form and capsule list" width="340" />
 
-## Project layout
+## Known limitations
 
-```text
-client/src/
-  api/                 Fetch wrapper and consistent API errors
-  components/          Form, capsule card, and native dialog
-  tests/               React Testing Library form tests
-  App.jsx              Single-screen state and API integration
-  styles.css           Responsive paper-and-sage visual design
-server/src/
-  middleware/          Input validation and central error handler
-  models/              Mongoose capsule schema
-  routes/              Capsule endpoints and response shaping
-  app.js               Express configuration, independent of startup
-  server.js            Environment loading and database/server startup
-server/tests/          Jest and Supertest integration tests
-e2e/                   Playwright browser tests
-scripts/               Disposable browser-test server
-docs/screenshots/      Actual desktop, message, and mobile captures
-```
+- **No user accounts or ownership:** this is a shared collection. Anyone with app/API access can see the list of capsule titles, read unlocked messages, and delete capsules.
+- **Unlocking depends on server time:** the server clock must be accurate. Input and display use IST; stored timestamps use UTC. A browser clock that differs from the server may show a capsule as ready before the API allows it to open.
+- **No email notification on unlock:** users revisit the app to see ready capsules. Email reminders are a possible next step.
+- **The time lock is API access control, not encryption:** messages are stored as plain text in MongoDB. Authentication, per-user authorization, and additional data protection are outside the current scope.
+- **Fonts use an external service:** Google Fonts loads when available, with local fallbacks.
 
-## How Code0 helped — review notes pending
+## AI development experience: Code0
 
-**Current status:** Code0 has not yet been used on this implementation. This section is a project-specific review plan, not a claim of completed Code0 work. Complete a real review in the extension and replace the pending notes before submitting an assignment that requires its use.
+Only the three task titles below were supplied; each task's notes were still marked `[my notes]`. The details remain pending until actual notes are provided. No Code0 assistance, personal verification, or outcome is claimed by these placeholders.
 
-### A focused Code0 review
+### a) Understanding errors
 
-Use this prompt inside Code0 with the repository loaded:
+- **What I asked Code0:** [Pending: add the actual question from my notes.]
+- **How it helped:** [Pending: add the explanation or guidance Code0 actually provided.]
+- **What I verified myself:** [Pending: add the checks I personally performed.]
+- **Final outcome:** [Pending: add the observed result.]
 
-> Review the Time Capsule app without changing files. Trace POST /api/capsules, GET /api/capsules, and GET /api/capsules/:id from the React interface to the Mongoose model. Check that locked messages never reach API responses, that the server decides the unlock state, and that validation returns useful field errors. Inspect the Jest, React Testing Library, and browser tests. Identify any missing edge cases and cite the relevant files. Propose a small review plan before making changes.
+### b) Understanding the project and Git structure
 
-Record the results here after actually running it:
+- **What I asked Code0:** [Pending: add the actual question from my notes.]
+- **How it helped:** [Pending: add what Code0 actually explained about the project or Git structure.]
+- **What I verified myself:** [Pending: add the files, commands, or Git history I personally checked.]
+- **Final outcome:** [Pending: add the observed result.]
 
-| Review area     | Evidence to record                                                | Status  |
-| --------------- | ----------------------------------------------------------------- | ------- |
-| Message privacy | Route/model files traced and any findings                         | Pending |
-| Date handling   | UTC conversion, future validation, and boundary behavior reviewed | Pending |
-| Test coverage   | Suggested edge cases and tests actually run                       | Pending |
-| Human review    | Suggestions accepted or rejected, with reasons                    | Pending |
+### c) Fixing the 1-minute bug
 
-Keep one short example of a useful Code0 suggestion and link its resulting commit if a change is made. If the review finds no necessary changes, record that outcome honestly with the review evidence.
-
-## Scope and limitations
-
-This is a single shared collection for the assignment, with no authentication or per-user ownership. Anyone with API access can list capsule titles, open unlocked capsules, and delete capsules. Messages are stored as plain text in MongoDB; the time lock controls API access and is not encryption. Authentication, access control, encryption at rest, and notifications are outside this submission's scope. Fonts load from Google Fonts when available, with local fallbacks.
+- **What I asked Code0:** [Pending: add the actual request from my notes.]
+- **How it helped:** [Pending: add Code0's actual contribution to diagnosing or fixing the bug.]
+- **What I verified myself:** [Pending: add the delayed-submission checks I personally performed.]
+- **Final outcome:** [Pending: add the observed result from my notes.]
