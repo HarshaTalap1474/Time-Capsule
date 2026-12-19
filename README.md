@@ -4,7 +4,7 @@
 
 A little of today, saved for tomorrow. A MERN app for writing notes to your future self, sealing them until a chosen time, and opening them when that time arrives.
 
-![Time Capsule desktop interface](docs/screenshots/desktop.png)
+**Demo:** TODO: Add the video link.
 
 ## Features
 
@@ -53,7 +53,7 @@ server/src/models/     Mongoose capsule schema and persistence model
 server/tests/          Jest and Supertest API integration tests
 e2e/                   Playwright browser tests
 scripts/               Disposable browser-test server and sample data
-docs/screenshots/      Desktop, opened-message, and mobile screenshots
+docs/screenshots/      Assessment screenshots to add (see placeholders below)
 ```
 
 ## Prerequisites
@@ -71,7 +71,7 @@ cd Time-Capsule
 npm ci
 ```
 
-Create the backend environment file:
+Create the backend environment file if you do not already have one:
 
 ```bash
 # macOS / Linux
@@ -186,7 +186,7 @@ The API suite uses `mongodb-memory-server` to start a real, disposable MongoDB p
 
 Coverage includes creation and persistence, required fields and length boundaries, invalid/past dates, malformed JSON, locked access, unlocked access, the exact unlock boundary, list-response privacy, deletion, missing IDs/routes, and central server errors. React tests cover inline errors, one-minute creation after a two-minute typing delay, reset after success, draft preservation after API failure, replacing a quick option with an explicit IST date, and IST date rollover without changing the countdown.
 
-### Browser checks and screenshots
+### Browser checks
 
 ```bash
 npx playwright install chromium
@@ -195,18 +195,11 @@ npm run test:e2e
 
 The browser suite builds the app, starts it on port **4173**, and creates its own temporary database with three sample capsules. It checks a real one-minute unlock, reload persistence, message privacy, opening/deletion, mobile overflow, and visible network errors. Allow roughly 1–2 minutes. Its fixture server is only for tests and does not run during normal startup.
 
-To use an already-installed Chrome on Windows and regenerate the committed screenshots:
+To run the browser checks with an already-installed Chrome on Windows:
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL = 'chrome'
-$env:CAPTURE_SCREENSHOTS = 'true'
 npm.cmd run test:e2e
-```
-
-On macOS/Linux:
-
-```bash
-CAPTURE_SCREENSHOTS=true npm run test:e2e
 ```
 
 GitHub Actions uses Node.js 24 LTS on pushes to `main` and pull requests targeting `main`. A root-level `npm ci --include=dev` installs dependencies for both npm workspaces and the root tooling from the committed lockfile. Separate steps run the API tests with `mongodb-memory-server`, client tests, production build, and formatting check. No Atlas credentials or external MongoDB service are required for CI. Browser checks are available locally and are not part of the default CI job.
@@ -217,15 +210,21 @@ At verification, `npm audit --omit=dev` reported **zero production vulnerabiliti
 
 ## Screenshots
 
-Screenshots are captured from the running app using a disposable database with sample content, not from mockups.
+### Create form
 
-### An opened capsule
+**TODO:** Add `docs/screenshots/create-form.png` showing the current form, the IST date label, and the **1 minute** option.
 
-![Opened capsule showing its letter](docs/screenshots/opened-capsule.png)
+### List with countdowns
 
-### Mobile
+**TODO:** Add `docs/screenshots/capsule-list.png` showing capsule cards, live countdowns, and unlock dates labeled IST.
 
-<img src="docs/screenshots/mobile.png" alt="Time Capsule mobile form and capsule list" width="340" />
+### Locked capsule error
+
+**TODO:** Add `docs/screenshots/locked-capsule-error.png` showing a locked capsule request returning `403` with a clear error and no message content.
+
+### Opened capsule
+
+**TODO:** Add `docs/screenshots/opened-capsule.png` showing an unlocked capsule's message and its IST unlock date.
 
 ## Known limitations
 
@@ -237,25 +236,26 @@ Screenshots are captured from the running app using a disposable database with s
 
 ## AI development experience: Code0
 
-These are draft review notes for the three selected tasks. Actual Code0 session notes were not supplied, so the prompts, expected assistance, and personal checks below are proposals to confirm after using the extension. The project results describe verified repository behavior; they do not establish that Code0 performed the work or that the author personally ran the checks.
+### 1. Understanding errors
 
-### a) Understanding errors
+- **Task:** Understanding errors.
+- **What I asked Code0:** TODO: Add the error encountered and the question asked.
+- **How it helped:** TODO: Add what Code0 explained about that error.
+- **What I checked or changed myself:** TODO: Add the checks or changes personally made.
+- **Result:** TODO: Add the observed outcome.
 
-- **What I asked Code0 — suggested prompt:** “Trace a failed capsule request from the React form to Express. Explain the difference between a validation error, a locked capsule, a missing capsule, and a database failure. Show where each error becomes an HTTP response and how the UI displays it.”
-- **How it helped — expected assistance to confirm:** Connect the `validateCapsule` middleware, route errors, central `errorHandler`, and frontend `ApiError` wrapper to make the error flow easier to understand. Record the explanation Code0 actually provides after the review.
-- **What I verified myself — proposed personal checks:** Submit an empty form, request a locked capsule directly, and request a nonexistent ID. Check for inline field errors, `403`, and `404` respectively, then run `npm test` and inspect the central-error-handler test. Confirm only the checks personally completed.
-- **Final outcome — verified project result:** The existing API tests pass for validation, locked access, missing IDs/routes, and unexpected database errors. The React tests pass for visible errors and preservation of failed drafts. Code0's contribution to this review is not yet confirmed.
+### 2. Understanding the project structure
 
-### b) Understanding the project and Git structure
+- **Task:** Understanding the project structure.
+- **What I asked Code0:** TODO: Add the question asked about the project structure.
+- **How it helped:** TODO: Add what Code0 showed.
+- **What I checked or changed myself:** TODO: Add what was personally checked or learned.
+- **Result:** TODO: Add the outcome of that work.
 
-- **What I asked Code0 — suggested prompt:** “Explain the client and server workspaces, trace capsule creation through their main files, and show how the npm scripts run them. Review the Git history and explain the feature commits, the main branch, and which local files are excluded from Git.”
-- **How it helped — expected assistance to confirm:** Map the repository's folders to their responsibilities and relate each feature commit to the files it changed. Use the explanation to distinguish application code, tests, screenshots, and local environment configuration.
-- **What I verified myself — proposed personal checks:** Compare the explanation with `package.json`, the Architecture section, `git log --oneline`, and `git status --short`. Run `git check-ignore server/.env` to confirm the credentials file is ignored, without printing its contents.
-- **Final outcome — verified project result:** The repository has separate React and Express workspaces, automated tests, documented startup commands, and feature commits on `main`. The local environment file is ignored by Git. Code0's repository walkthrough and the author's personal checks still need confirmation.
+### 3. 1-minute bug fix
 
-### c) Fixing the 1-minute bug
-
-- **What I asked Code0 — suggested prompt:** “Review why selecting 1 minute and then spending more than a minute writing made the unlock date expire. Check the fix that stores a duration and computes the timestamp on submission. Confirm that manual IST dates still work and that backend validation and locking are unchanged.”
-- **How it helped — expected assistance to confirm:** Explain the distinction between a fixed timestamp created at selection and a relative duration resolved at submission. Review how typing a manual date clears the quick option and why the server must still validate the final timestamp.
-- **What I verified myself — proposed personal checks:** Select **1 minute**, wait more than a minute before sealing, and confirm that the new capsule starts with about one minute remaining. Also enter a manual IST date and run the React tests. Record these as personal verification only after performing them.
-- **Final outcome — verified project result:** The delayed-submission regression test failed before the fix and passes after it. A simulated two-minute typing delay now produces an unlock time one minute after submission. IST conversion tests, the existing API tests, and the production build also pass. These results verify the implementation; they do not confirm Code0 participation.
+- **Task:** 1-minute bug fix.
+- **What I asked Code0:** TODO: Add the request about the 1-minute bug.
+- **How it helped:** TODO: Add what Code0 suggested.
+- **What I checked or changed myself:** TODO: Add what was kept, changed, or personally checked.
+- **Result:** TODO: Add the test run and its observed result.
