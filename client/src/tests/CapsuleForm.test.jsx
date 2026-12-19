@@ -1,9 +1,33 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import CapsuleForm from '../components/CapsuleForm';
 
 describe('CapsuleForm', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('starts the one-minute duration at submission even after a two-minute typing delay', async () => {
+    const user = userEvent.setup();
+    const onCreate = vi.fn().mockResolvedValue({});
+    const clickedAt = new Date('2030-01-01T09:00:00Z').getTime();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(clickedAt);
+    render(<CapsuleForm onCreate={onCreate} />);
+
+    await user.click(screen.getByRole('button', { name: '1 minute' }));
+    clock.mockReturnValue(clickedAt + 120000);
+    await user.type(screen.getByLabelText(/Give it a title/), 'Take your time');
+    await user.type(screen.getByLabelText(/Your message/), 'A message worth waiting for.');
+    await user.click(screen.getByRole('button', { name: 'Seal this capsule' }));
+
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+      title: 'Take your time',
+      message: 'A message worth waiting for.',
+      unlockDate: '2030-01-01T09:03:00.000Z',
+    });
+    expect(screen.queryByText('The unlock date must be in the future.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Give it a title/)).toHaveValue('');
+  });
+
   it('shows inline errors, then creates a one-minute capsule and clears the form', async () => {
     const user = userEvent.setup();
     const onCreate = vi.fn().mockResolvedValue({});

@@ -1,11 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, CalendarDays, LockKeyhole, PenLine, Zap } from 'lucide-react';
 
-export function toLocalInput(date) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 19);
-}
-
 export default function CapsuleForm({ onCreate }) {
   const [values, setValues] = useState({ title: '', message: '', unlockDate: '' });
   const [errors, setErrors] = useState({});
@@ -20,7 +15,7 @@ export default function CapsuleForm({ onCreate }) {
   }
 
   function chooseQuick(minutes) {
-    update('unlockDate', toLocalInput(new Date(Date.now() + minutes * 60000)));
+    update('unlockDate', '');
     setQuickOption(minutes);
   }
 
@@ -33,10 +28,14 @@ export default function CapsuleForm({ onCreate }) {
     if (!values.message.trim()) nextErrors.message = 'Write a message for your future self.';
     else if (values.message.length > 1000)
       nextErrors.message = 'Keep the message to 1,000 characters or fewer.';
-    const unlockDate = new Date(values.unlockDate);
-    if (!values.unlockDate || !Number.isFinite(unlockDate.getTime()))
+    const submittedAt = Date.now();
+    const unlockDate =
+      quickOption === null
+        ? new Date(values.unlockDate)
+        : new Date(submittedAt + quickOption * 60000);
+    if (!Number.isFinite(unlockDate.getTime()))
       nextErrors.unlockDate = 'Choose an unlock date and time.';
-    else if (unlockDate.getTime() <= Date.now())
+    else if (unlockDate.getTime() <= submittedAt)
       nextErrors.unlockDate = 'The unlock date must be in the future.';
     setErrors(nextErrors);
     setApiError('');
@@ -131,7 +130,7 @@ export default function CapsuleForm({ onCreate }) {
                 }}
                 aria-invalid={!!errors.unlockDate}
                 aria-describedby={`date-hint${errors.unlockDate ? ' unlockDate-error' : ''}`}
-                required
+                required={quickOption === null}
               />
             </div>
             <div className="quick-options" aria-label="Quick unlock date">
@@ -161,7 +160,9 @@ export default function CapsuleForm({ onCreate }) {
               </button>
             </div>
             <span className="field-hint" id="date-hint">
-              Your local time. Try 1 minute for a little preview.
+              {quickOption === null
+                ? 'Your local time. Try 1 minute for a little preview.'
+                : `Opens ${quickOption === 1 ? '1 minute' : quickOption === 1440 ? '24 hours' : '7 days'} after you seal it.`}
             </span>
             {fieldError('unlockDate')}
           </div>

@@ -81,7 +81,7 @@ Open **http://127.0.0.1:5000**. Express serves the built React app and API from 
 ## One-minute demo
 
 1. Enter a title and message.
-2. Click **1 minute**, then **Seal this capsule** promptly. The shortcut sets a time one minute after the click.
+2. Click **1 minute**, finish your note, then **Seal this capsule**. Quick options store a duration; the unlock timestamp is calculated when you submit, so typing for more than a minute does not make the selection expire.
 3. The card appears with a live countdown. Reloading preserves the capsule.
 4. After the countdown reaches zero, click **Open capsule** to read the message.
 5. Optionally delete the capsule and confirm the deletion.
