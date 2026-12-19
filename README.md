@@ -6,7 +6,11 @@ A little of today, saved for tomorrow. A MERN app for writing notes to your futu
 
 **Live app:** [time.harshalabs.online](https://time.harshalabs.online/)
 
-**Demo:** TODO: Add the video link.
+**Demo:** [Watch or download the complete demo (WebM)](docs/demo/time-capsule.webm).
+
+The recording shows creation, a real one-minute countdown, opening the message, and deletion. It uses disposable sample data and does not change the Atlas database.
+
+![Time Capsule with IST scheduling and live countdowns](docs/screenshots/capsule-list.png)
 
 ## Features
 
@@ -55,7 +59,8 @@ server/src/models/     Mongoose capsule schema and persistence model
 server/tests/          Jest and Supertest API integration tests
 e2e/                   Playwright browser tests
 scripts/               Disposable browser-test server and sample data
-docs/screenshots/      Assessment screenshots to add (see placeholders below)
+docs/screenshots/      Current IST form, countdown, locked-error, and opened-message captures
+docs/demo/             Recorded end-to-end demo video
 ```
 
 ## Prerequisites
@@ -214,19 +219,35 @@ At verification, `npm audit --omit=dev` reported **zero production vulnerabiliti
 
 ### Create form
 
-**TODO:** Add `docs/screenshots/create-form.png` showing the current form, the IST date label, and the **1 minute** option.
+The date input is labeled IST. Quick durations start when the capsule is sealed.
+
+![Create form with IST scheduling and the one-minute option](docs/screenshots/create-form.png)
 
 ### List with countdowns
 
-**TODO:** Add `docs/screenshots/capsule-list.png` showing capsule cards, live countdowns, and unlock dates labeled IST.
+![Capsule list with live countdowns and IST unlock dates](docs/screenshots/capsule-list.png)
 
 ### Locked capsule error
 
-**TODO:** Add `docs/screenshots/locked-capsule-error.png` showing a locked capsule request returning `403` with a clear error and no message content.
+This capture deliberately uses a separate browser clock set ahead of the server. The UI allows an open attempt, but the real API returns `403` and the message remains hidden. The error contains the server's ISO timestamp; the card dates use IST. The server clock and the demo video's clock are unchanged.
+
+![Real locked-capsule error displayed by the app](docs/screenshots/locked-capsule-error.png)
 
 ### Opened capsule
 
-**TODO:** Add `docs/screenshots/opened-capsule.png` showing an unlocked capsule's message and its IST unlock date.
+![Unlocked capsule message with an IST unlock date](docs/screenshots/opened-capsule.png)
+
+### Reproducing the demo assets
+
+The screenshots and video are captured from the actual application with a temporary MongoDB instance:
+
+```bash
+npx playwright install chromium ffmpeg
+npm run build
+node scripts/capture-demo.cjs
+```
+
+On Windows, an installed Chrome can be used by setting `$env:PLAYWRIGHT_CHANNEL = 'chrome'` before running the capture script. The script checks creation, a genuine `403`, message opening after a real minute, and deletion. It replaces the assets in `docs/screenshots/` and `docs/demo/` without connecting to Atlas.
 
 ## Known limitations
 
@@ -238,26 +259,28 @@ At verification, `npm audit --omit=dev` reported **zero production vulnerabiliti
 
 ## AI development experience: Code0
 
-### 1. Understanding errors
+The following records are based on the saved Code0 conversation for this repository. They describe the prompts, explanations, and terminal output present in that conversation.
 
-- **Task:** Understanding errors.
-- **What I asked Code0:** TODO: Add the error encountered and the question asked.
-- **How it helped:** TODO: Add what Code0 explained about that error.
-- **What I checked or changed myself:** TODO: Add the checks or changes personally made.
-- **Result:** TODO: Add the observed outcome.
+### 1. Understanding the missing dependency error
 
-### 2. Understanding the project structure
+- **Task:** Diagnose why the development command could not find `concurrently`.
+- **What I asked Code0:** I shared the output from `npm run dev` and `npm.cmd run dev`, both reporting that `concurrently` was not recognized, and asked what the error meant and how to solve it.
+- **How it helped:** Code0 checked the package setup and explained that `concurrently` was declared in `package.json` but missing from the installed dependencies. It recommended `npm.cmd install --include=dev`, followed by `npm.cmd run dev`.
+- **What I checked or changed myself:** I tried both command forms and supplied their error output. I then asked Code0 to attempt the fix and explain its approach.
+- **Result:** The cause was identified as a missing local dependency. The installation attempted in that session encountered `EPERM`. Later terminal output I supplied showed `concurrently` successfully starting both workspace commands, followed by a separate Vite process conflict.
 
-- **Task:** Understanding the project structure.
-- **What I asked Code0:** TODO: Add the question asked about the project structure.
-- **How it helped:** TODO: Add what Code0 showed.
-- **What I checked or changed myself:** TODO: Add what was personally checked or learned.
-- **Result:** TODO: Add the outcome of that work.
+### 2. Understanding the duplicate Vite server error
 
-### 3. 1-minute bug fix
+- **Task:** Diagnose why the frontend refused to start and the backend also stopped.
+- **What I asked Code0:** I shared Vite's command-lock error, which reported an existing development process on port `5173`, and asked what it meant.
+- **How it helped:** Code0 explained that another frontend server was already running. It recommended stopping the previous terminal session before restarting and explained that `concurrently -k` stops the other service when one exits.
+- **What I checked or changed myself:** I supplied the terminal output identifying the existing Vite process and showing both workspace commands exiting.
+- **Result:** The duplicate frontend process and the linked backend shutdown were explained. The session provided a restart procedure without requiring application source changes.
 
-- **Task:** 1-minute bug fix.
-- **What I asked Code0:** TODO: Add the request about the 1-minute bug.
-- **How it helped:** TODO: Add what Code0 suggested.
-- **What I checked or changed myself:** TODO: Add what was kept, changed, or personally checked.
-- **Result:** TODO: Add the test run and its observed result.
+### 3. Finding the project's Git repository
+
+- **Task:** Identify the repository URL associated with the project.
+- **What I asked Code0:** I asked for the project's Git repository link, then requested the complete URL.
+- **How it helped:** Code0 checked the Git remote and returned the repository link.
+- **What I checked or changed myself:** I followed up to obtain the full URL in a directly copyable form.
+- **Result:** The repository was identified as [HarshaTalap1474/Time-Capsule](https://github.com/HarshaTalap1474/Time-Capsule).
